@@ -31,7 +31,7 @@ export const paginationQuerySchema = z
                     });
                 },
                 {
-                    message: 'Invalid filter query something something',
+                    message: 'Invalid filter query',
                 }
             ),
 

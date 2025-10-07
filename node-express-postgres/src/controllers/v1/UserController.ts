@@ -1,17 +1,20 @@
-import { Request, Response, NextFunction } from 'express';
-import httpStatus from 'http-status';
-import { UserService } from '@services/UserService';
-import { User } from '@interfaces/IUser';
+import { TYPES } from '@configs/types';
+import { PaginationQueryDto } from '@dtos/PaginationQuery.dto';
 import { UserResponseDto } from '@dtos/UserResponse.dto';
 import logger from '@helpers/Logger';
+import { IUser } from '@interfaces/IUser';
+import { NextFunction, Request, Response } from 'express';
+import httpStatus from 'http-status';
+import { inject, injectable } from 'inversify';
 import { paginationQuerySchema } from 'src/schemas/PaginationQuerySchemas';
-import { PaginationQueryDto } from '@dtos/PaginationQuery.dto';
+import IUserService from 'src/services/interfaces/IUserService';
 
+@injectable()
 export default class UserController {
-    private userService: UserService;
+    private userService: IUserService;
 
-    constructor() {
-        this.userService = new UserService();
+    constructor(@inject(TYPES.UserService) userService: IUserService) {
+        this.userService = userService;
     }
     createUser = async (req: Request, res: Response, next: NextFunction) => {
         try {
@@ -58,7 +61,7 @@ export default class UserController {
     updateUser = async (req: Request, res: Response, next: NextFunction) => {
         try {
             const id = req.params.id;
-            const updatedUserInfo: User = req.body;
+            const updatedUserInfo: IUser = req.body;
             const response: UserResponseDto = await this.userService.updateUser(
                 id,
                 updatedUserInfo
@@ -83,6 +86,38 @@ export default class UserController {
         }
     };
 
+    toggleUserFollow = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const response: UserResponseDto =
+                await this.userService.toggleUserFollow(req);
+
+            res.status(httpStatus.OK).send(response);
+        } catch (error) {
+            logger.error(error);
+            next(error);
+        }
+    };
+
+    checkUserFollow = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const response: { following: boolean } =
+                await this.userService.checkUserFollow(req);
+
+            res.status(httpStatus.OK).send(response);
+        } catch (error) {
+            logger.error(error);
+            next(error);
+        }
+    };
+
     getUserByUsername = async (
         req: Request,
         res: Response,
@@ -94,6 +129,31 @@ export default class UserController {
                 await this.userService.getUserByUsername(username);
 
             res.status(httpStatus.OK).send(response);
+        } catch (error) {
+            logger.error(error);
+            next(error);
+        }
+    };
+
+    getStats = async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const id = req.params.id;
+            const likes: { likesCount: number } =
+                await this.userService.getLikesCount(id);
+            const followers: { followersCount: number } =
+                await this.userService.getFollowersCount(id);
+
+            const following: { followingCount: number } =
+                await this.userService.getFollowingCount(id);
+            const storyCount: { storyCount: number } =
+                await this.userService.getStoryCount(id);
+
+            res.status(httpStatus.OK).send({
+                followers: followers.followersCount,
+                following: following.followingCount,
+                storyCount: storyCount.storyCount,
+                likes: likes.likesCount,
+            });
         } catch (error) {
             logger.error(error);
             next(error);

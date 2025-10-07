@@ -6,7 +6,7 @@ import {
 } from 'passport-jwt';
 import { appConfig } from '@configs/config';
 import { Request } from 'express';
-import { UserPayload } from '@interfaces/IUserPayload';
+import { IUserPayload } from '@interfaces/IUserPayload';
 import { tokenTypes } from '@configs/token';
 import ApiError from '@helpers/ApiError';
 import httpStatus from 'http-status';
@@ -22,7 +22,7 @@ const jwtOptions: StrategyOptions = {
 
 const jwtVerify: VerifyCallbackWithRequest = async (
     req: Request,
-    payload: UserPayload,
+    payload: IUserPayload,
     done
 ) => {
     try {

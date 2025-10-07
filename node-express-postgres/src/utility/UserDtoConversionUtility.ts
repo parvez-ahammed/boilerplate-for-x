@@ -1,8 +1,8 @@
 import { UserResponseDto } from '@dtos/UserResponse.dto';
-import { User } from '@interfaces/IUser';
+import { IUser } from '@interfaces/IUser';
 
 export class UserDtoConversionUtlity {
-    static convertUser(user: User): UserResponseDto | null {
+    static convertUser(user: IUser): UserResponseDto | null {
         if (!user) {
             return null;
         }
@@ -18,7 +18,7 @@ export class UserDtoConversionUtlity {
         };
     }
 
-    static convertUsers(users: User[]): UserResponseDto[] {
+    static convertUsers(users: IUser[]): UserResponseDto[] {
         const userResponseDtos: UserResponseDto[] = [];
         for (const user of users) {
             userResponseDtos.push(this.convertUser(user));

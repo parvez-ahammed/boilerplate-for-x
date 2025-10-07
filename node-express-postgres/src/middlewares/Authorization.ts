@@ -1,9 +1,5 @@
-import {
-    adminPermissions,
-    routePermission,
-    userPermissions,
-} from '@configs/premissions';
-import { Request, Response, NextFunction } from 'express';
+import { checkPermission } from '@utility/PermissionChecker';
+import { NextFunction, Request, Response } from 'express';
 import httpStatus from 'http-status';
 
 export const authorization = () => {
@@ -12,15 +8,13 @@ export const authorization = () => {
             const role = req.headers['x-role'];
             const method = req.method;
             const route = req.originalUrl;
-            const permissions =
-                role === '1' ? adminPermissions : userPermissions;
-            const requiredPermission = routePermission[method]?.[route];
+            const hasPermission = checkPermission(
+                role as string,
+                method,
+                route
+            );
 
-            if (!requiredPermission) {
-                return next();
-            }
-
-            if (!permissions[method]?.includes(requiredPermission)) {
+            if (!hasPermission) {
                 res.status(httpStatus.FORBIDDEN).json({
                     message:
                         'Forbidden: You do not have permission to access this route',

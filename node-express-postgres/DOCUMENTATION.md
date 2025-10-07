@@ -41,6 +41,7 @@ end
   Users <-.->|Access API| global_middleware
   F -.-> E
   F -.-> J
+  G <-.-> C
   E -->|Response| B
 
 ```
@@ -48,9 +49,16 @@ end
 This is the structure of the project:
 
 ```bash
+.
+├── .github
+│   └── workflows
+│       └── build_test.yml
+    └── PULL_REQUEST_TEMPLATE.md
 ├── .husky
     └── pre-commit
     └── pre-push
+├── .vscode
+│   └── settings.json
 ├── src
 ├── .dockerignore
 ├── .env.example

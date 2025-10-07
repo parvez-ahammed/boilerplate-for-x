@@ -28,3 +28,10 @@ export const dbConfig = {
     dbPass: parsedEnv.data.DB_PASSWORD,
     dbName: parsedEnv.data.DB_NAME,
 };
+
+export const TABLE_NAMES = {
+    AUTH: 'auth',
+    INTERACTIONS: 'interactions',
+    STORY: 'story',
+    USERS: 'users',
+};

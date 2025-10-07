@@ -13,5 +13,5 @@ class Winston {
     }
 }
 
-const logger = Winston.getInstance();
-export default logger;
+const wintstonlogger = Winston.getInstance();
+export default wintstonlogger;

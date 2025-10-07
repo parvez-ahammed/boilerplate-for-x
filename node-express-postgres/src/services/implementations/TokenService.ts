@@ -1,11 +1,11 @@
 import jwt from 'jsonwebtoken';
 import { appConfig } from '@configs/config';
-import { User } from '@interfaces/IUser';
+import { IUser } from '@interfaces/IUser';
 import ITokenService from '../interfaces/ITokenService';
 import { ITokenPayload } from '@interfaces/ITokenPayload';
 import { tokenTypes } from '@configs/token';
 export default class TokenService implements ITokenService {
-    generateToken(user: User): string {
+    generateToken(user: IUser): string {
         const payload: ITokenPayload = {
             type: tokenTypes.ACCESS,
             username: user.username,

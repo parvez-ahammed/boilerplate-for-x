@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { ZodError } from 'zod';
+import { ZodError, ZodIssue } from 'zod';
 import httpStatus from 'http-status';
 import logger from '@helpers/Logger';
 import { IZodValidationSchema } from '@interfaces/IZodValidationSchema.';
@@ -13,8 +13,7 @@ export function validate(schema: IZodValidationSchema) {
             next();
         } catch (error) {
             if (error instanceof ZodError) {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                const errorMessages = error.errors.map((issue: any) => ({
+                const errorMessages = error.errors.map((issue: ZodIssue) => ({
                     message: `${issue.path.join('.')} is ${issue.message}`,
                 }));
                 logger.error(JSON.stringify(errorMessages));

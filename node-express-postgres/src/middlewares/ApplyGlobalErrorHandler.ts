@@ -11,12 +11,21 @@ export const applyGlobalErrorHandler = (app: Express) => {
             )
         );
     });
-    app.use(
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        (error: ApiError, req: Request, res: Response, next: NextFunction) => {
-            error.statusCode = error.statusCode || 500;
 
-            res.status(error.statusCode).send({ message: error.message });
+    app.use(
+        (
+            err: unknown,
+            req: Request,
+            res: Response,
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            next: NextFunction
+        ): void => {
+            if (err instanceof ApiError) {
+                res.status(err.statusCode).json({ message: err.message });
+            } else {
+                console.error('Unhandled error:', err);
+                res.status(500).json({ message: 'Internal Server Error' });
+            }
         }
     );
 };

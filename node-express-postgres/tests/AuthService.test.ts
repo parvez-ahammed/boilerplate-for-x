@@ -23,7 +23,7 @@ describe('AuthService - saveUserCredentials', () => {
         authService = new AuthService();
 
         saveUserCredentialsMock = jest
-            .spyOn(AuthRepository.prototype, 'saveUserCredentials')
+            .spyOn(AuthRepository.prototype, 'create')
             .mockResolvedValue(undefined) as jest.Mock;
 
         (hashPassword as jest.Mock).mockResolvedValue('hashedPassword');
@@ -38,10 +38,10 @@ describe('AuthService - saveUserCredentials', () => {
         ).resolves.not.toThrow();
 
         expect(hashPassword).toHaveBeenCalledWith('password');
-        expect(saveUserCredentialsMock).toHaveBeenCalledWith(
-            'userId',
-            'hashedPassword'
-        );
+        expect(saveUserCredentialsMock).toHaveBeenCalledWith({
+            user_id: 'userId',
+            password: 'hashedPassword',
+        });
     });
 
     it('should throw an error if saving credentials fails', async () => {
@@ -52,20 +52,20 @@ describe('AuthService - saveUserCredentials', () => {
         ).rejects.toThrow('Database error');
 
         expect(hashPassword).toHaveBeenCalledWith('password');
-        expect(saveUserCredentialsMock).toHaveBeenCalledWith(
-            'userId',
-            'hashedPassword'
-        );
+        expect(saveUserCredentialsMock).toHaveBeenCalledWith({
+            user_id: 'userId',
+            password: 'hashedPassword',
+        });
     });
 
     it('should hash the password before saving', async () => {
         await authService.saveUserCredentials('userId', 'password');
 
         expect(hashPassword).toHaveBeenCalledWith('password');
-        expect(saveUserCredentialsMock).toHaveBeenCalledWith(
-            'userId',
-            'hashedPassword'
-        );
+        expect(saveUserCredentialsMock).toHaveBeenCalledWith({
+            user_id: 'userId',
+            password: 'hashedPassword',
+        });
         expect(
             (hashPassword as jest.Mock).mock.invocationCallOrder[0]
         ).toBeLessThan(saveUserCredentialsMock.mock.invocationCallOrder[0]);
@@ -90,8 +90,8 @@ describe('AuthService - loginWithEmailPassword', () => {
             .mockResolvedValue({ id: 'userId' }) as jest.Mock;
 
         getUserCredentialsMock = jest
-            .spyOn(AuthRepository.prototype, 'getUserCredentials')
-            .mockResolvedValue('hashedPassword') as jest.Mock;
+            .spyOn(AuthRepository.prototype, 'findOne')
+            .mockResolvedValue({ password: 'hashedPassword' }) as jest.Mock;
 
         comparePasswordMock = comparePassword as jest.Mock;
         comparePasswordMock.mockResolvedValue(true);
@@ -106,20 +106,23 @@ describe('AuthService - loginWithEmailPassword', () => {
     });
 
     it('should return a token when login is successful', async () => {
+        const expected = { token: 'generatedToken', user: { id: 'userId' } };
         const result = await authService.loginWithEmailPassword(
             'email',
             'password'
         );
 
         expect(getUserByWhereMock).toHaveBeenCalledWith({ email: 'email' });
-        expect(getUserCredentialsMock).toHaveBeenCalledWith('userId');
+        expect(getUserCredentialsMock).toHaveBeenCalledWith({
+            user_id: 'userId',
+        });
         expect(comparePasswordMock).toHaveBeenCalledWith(
             'password',
             'hashedPassword'
         );
         expect(generateTokenMock).toHaveBeenCalledWith({ id: 'userId' });
 
-        expect(result).toBe('generatedToken');
+        expect(result).toStrictEqual(expected);
     });
 
     it('should throw an error when user is not found', async () => {
@@ -146,33 +149,5 @@ describe('AuthService - loginWithEmailPassword', () => {
         expect(
             authService.loginWithEmailPassword('email', 'password')
         ).rejects.toThrow('Database error');
-    });
-
-    it('should generate a valid token on successful login', async () => {
-        getUserByWhereMock.mockResolvedValue({ id: 'userId' });
-
-        getUserCredentialsMock.mockResolvedValue('hashedPassword');
-
-        comparePasswordMock.mockResolvedValue(true);
-
-        generateTokenMock.mockReturnValue('generatedToken');
-
-        const result = await authService.loginWithEmailPassword(
-            'email',
-            'password'
-        );
-
-        expect(getUserByWhereMock).toHaveBeenCalledWith({ email: 'email' });
-
-        expect(getUserCredentialsMock).toHaveBeenCalledWith('userId');
-
-        expect(comparePasswordMock).toHaveBeenCalledWith(
-            'password',
-            'hashedPassword'
-        );
-
-        expect(generateTokenMock).toHaveBeenCalledWith({ id: 'userId' });
-
-        expect(result).toBe('generatedToken');
     });
 });

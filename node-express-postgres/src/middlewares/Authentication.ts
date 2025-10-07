@@ -1,21 +1,25 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import httpStatus from 'http-status';
 import { NextFunction, Request, Response } from 'express';
 import ApiError from '@helpers/ApiError';
 import passport from 'passport';
-import { UserPayload } from '@interfaces/IUserPayload';
+import { IUserPayload } from '@interfaces/IUserPayload';
 import { UserService } from '@services/UserService';
+import { TYPES } from '@configs/types';
+import { container } from '@configs/inversify';
 
 const verification =
     (
         req: Request,
         res: Response,
-        resolve: any,
-        reject: any,
+        resolve: () => void,
+        reject: (reason?: unknown) => void,
         next: NextFunction
     ) =>
-    async (err: any, user: UserPayload, info: any) => {
+    async (
+        err: Error | null,
+        user: IUserPayload | false | null,
+        info: Record<string, unknown> | string | undefined
+    ): Promise<void> => {
         try {
             if (err) {
                 return next(err);
@@ -26,7 +30,7 @@ const verification =
                 );
             }
 
-            const userService = new UserService();
+            const userService = container.get<UserService>(TYPES.UserService);
             const userInfo = await userService.getUserByWhere({
                 username: user.username,
             });
@@ -37,25 +41,26 @@ const verification =
                 );
             }
 
-            req.headers['x-role'] = userInfo?.role?.toString() || '0';
-            req.headers['x-user-id'] = userInfo?.id;
-            req.headers['x-username'] = userInfo?.username;
-            req.headers['x-name'] = userInfo?.name;
+            req.headers['x-role'] = userInfo.role?.toString() || '0';
+            req.headers['x-user-id'] = userInfo.id;
+            req.headers['x-username'] = userInfo.username;
+            req.headers['x-name'] = userInfo.name;
 
             resolve();
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
         } catch (error) {
-            const err = new ApiError(
+            const authErr = new ApiError(
                 httpStatus.UNAUTHORIZED,
                 'Authentication failed'
             );
-            next(err);
+
+            next(authErr);
         }
     };
 
 export const authentication =
     () => async (req: Request, res: Response, next: NextFunction) => {
-        new Promise((resolve, reject) => {
+        new Promise<void>((resolve, reject) => {
             passport.authenticate(
                 'jwt',
                 { session: false },
@@ -63,7 +68,5 @@ export const authentication =
             )(req, res, next);
         })
             .then(() => next())
-            .catch((err) => {
-                next(err);
-            });
+            .catch((err) => next(err));
     };

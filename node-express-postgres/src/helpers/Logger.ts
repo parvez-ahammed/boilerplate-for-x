@@ -21,6 +21,10 @@ class Logger {
     public info(message: string): void {
         winston.info(message);
     }
+
+    public warn(message: string): void {
+        winston.warn(message);
+    }
 }
 const logger = Logger.getInstance();
 export default logger;

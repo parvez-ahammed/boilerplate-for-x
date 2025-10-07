@@ -1,7 +1,7 @@
 import { appConfig } from '../src/configs/config';
 import TokenService from '../src/services/implementations/TokenService';
 import jwt from 'jsonwebtoken';
-import { User } from '../src/interfaces/IUser';
+import { IUser } from '../src/interfaces/IUser';
 import ms from 'ms';
 import { ITokenPayload } from '../src/interfaces/ITokenPayload';
 import ApiError from '../src/helpers/ApiError';
@@ -9,7 +9,7 @@ import httpStatus from 'http-status';
 
 describe('TokenService - generateToken', () => {
     let tokenService: TokenService;
-    let testUser: User;
+    let testUser: IUser;
 
     beforeEach(() => {
         tokenService = new TokenService();
@@ -72,7 +72,7 @@ describe('TokenService - generateToken', () => {
 
 describe('TokenService - verifyToken', () => {
     let tokenService: TokenService;
-    let testUser: User;
+    let testUser: IUser;
     let token: string;
 
     beforeEach(() => {
@@ -114,7 +114,7 @@ describe('TokenService - verifyToken', () => {
         expect(actual).toMatchObject(expected);
     });
     it('should throw an error if the token is expired', async () => {
-        jest.useFakeTimers(); // Enable fake timers
+        jest.useFakeTimers();
 
         const expiredToken = jwt.sign(
             {
@@ -128,12 +128,12 @@ describe('TokenService - verifyToken', () => {
             }
         );
 
-        jest.advanceTimersByTime(2000); // Fast-forward time
+        jest.advanceTimersByTime(2000);
 
         await expect(tokenService.verifyToken(expiredToken)).rejects.toThrow(
             'jwt expired'
         );
 
-        jest.useRealTimers(); // Restore real timers
+        jest.useRealTimers();
     });
 });

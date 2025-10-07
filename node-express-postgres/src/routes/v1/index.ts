@@ -1,6 +1,6 @@
 import userRouter from '@routes/v1/UserRoute';
 import authRouter from '@routes/v1/AuthRoute';
-
+import storyRouter from '@routes/v1/StoryRoute';
 import Router from 'express';
 import httpStatus from 'http-status';
 
@@ -20,6 +20,10 @@ const defaultRoutes = [
     {
         prefix: '/auth',
         router: authRouter,
+    },
+    {
+        prefix: '/stories',
+        router: storyRouter,
     },
 ];
 

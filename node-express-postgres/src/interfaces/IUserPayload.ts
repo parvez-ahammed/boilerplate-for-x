@@ -1,4 +1,4 @@
-export interface UserPayload {
+export interface IUserPayload {
     type: string;
     username: string;
     name: string;

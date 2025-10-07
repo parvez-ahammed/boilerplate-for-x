@@ -23,7 +23,7 @@ describe('UserService - createUser', () => {
         userService = new UserService();
 
         createUserMock = jest
-            .spyOn(UserRepository.prototype, 'createUser')
+            .spyOn(UserRepository.prototype, 'create')
             .mockResolvedValue({}) as jest.Mock;
 
         (

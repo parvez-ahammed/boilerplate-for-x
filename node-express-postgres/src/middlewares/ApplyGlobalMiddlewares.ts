@@ -9,9 +9,19 @@ import swaggerUi from 'swagger-ui-express';
 import { swagger } from '@configs/swagger';
 import cors from 'cors';
 import { appConfig } from '@configs/config';
+import compression from 'compression';
+import { latencyLogger } from './LatencyLoggerMiddleware';
 export const applyGlobalMiddlewares = (
     app: express.Application
 ): express.Application => {
+    if (appConfig.enableLatencyLogger) {
+        app.use(latencyLogger);
+    }
+    app.use(
+        compression({
+            threshold: 1024,
+        })
+    );
     app.use(
         cors({
             origin: appConfig.frontendUrl,
@@ -40,6 +50,7 @@ export const applyGlobalMiddlewares = (
     app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swagger));
     // https://helmetjs.github.io/
     app.use(helmet());
+
     app.use(rateLimit(rateLimitterConfig));
     app.use(express.json());
     app.use(contentNegotiation);

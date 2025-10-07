@@ -1,13 +1,16 @@
+import { TYPES } from '@configs/types';
 import logger from '@helpers/Logger';
 import { AuthService } from '@services/AuthService';
+import { getUserInfoFromRequest } from '@utility/utils';
 import { NextFunction, Request, Response } from 'express';
 import httpStatus from 'http-status';
-
-export default class UserController {
+import { inject, injectable } from 'inversify';
+@injectable()
+export default class AuthController {
     private authService: AuthService;
 
-    constructor() {
-        this.authService = new AuthService();
+    constructor(@inject(TYPES.AuthService) authService: AuthService) {
+        this.authService = authService;
     }
     loginWithEmailPassword = async (
         req: Request,
@@ -24,6 +27,30 @@ export default class UserController {
             res.status(httpStatus.OK).send({
                 token: response.token,
                 user: response.user,
+            });
+        } catch (error) {
+            logger.error(error);
+            next(error);
+        }
+    };
+
+    updatePassword = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) => {
+        try {
+            const { newPassword, currentPassword } = req.body;
+            const { userId } = getUserInfoFromRequest(req) || {};
+
+            await this.authService.updatePassword(
+                userId,
+                newPassword,
+                currentPassword
+            );
+
+            res.status(httpStatus.OK).send({
+                message: 'Password updated successfully',
             });
         } catch (error) {
             logger.error(error);

@@ -45,6 +45,9 @@ const updateUserBody = z
         location: z.string().trim().min(1).optional(),
     })
     .strict();
+const toggleUserFollowParams = z
+    .object({ id: z.string().uuid().optional() })
+    .strict();
 
 const deleteUserParams = z
     .object({
@@ -68,9 +71,13 @@ const deleteUserSchema: IZodValidationSchema = {
     params: deleteUserParams,
 };
 
+const toggleUserFollowSchema: IZodValidationSchema = {
+    params: toggleUserFollowParams,
+};
 export {
     createUserSchema,
     getUserByIdSchema,
     updateUserSchema,
     deleteUserSchema,
+    toggleUserFollowSchema,
 };
